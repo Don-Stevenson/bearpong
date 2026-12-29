@@ -26,6 +26,7 @@ const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n))
 export function createGame() {
   const game = {
     scores: [0, 0],
+    rally: 0, // hits by either bear since the last point
     paddles: [WIDTH / 2, WIDTH / 2],
     ball: { u: 0, v: 0, du: 0, dv: 0, turn: 0 }, // turn: 1 at a hit, down to 0
     speed: START_SPEED,
@@ -105,6 +106,7 @@ export function step(game, dt, inputs) {
   const offset = (ball.v - game.paddles[player]) / reach
   if (touching && Math.abs(offset) <= 1) {
     ball.turn = 1
+    game.rally += 1
     game.speed = Math.min(MAX_SPEED, game.speed * SPEED_UP)
     // The further from the bear's middle, the sharper the return.
     aim(game, player === 0 ? 1 : -1, offset * MAX_ANGLE)
@@ -114,6 +116,7 @@ export function step(game, dt, inputs) {
   if (ball.u < -edge || ball.u > LENGTH + edge) {
     const scorer = ball.u < 0 ? 1 : 0
     game.scores[scorer] += 1
+    game.rally = 0
     if (game.scores[scorer] >= WIN_SCORE) {
       game.winner = scorer
       return 'win'

@@ -154,10 +154,12 @@ function drawScenery() {
     }
   }
 
-  // The net is a row of flowers, with a gap at one end for the pause button.
+  // The net is a row of flowers, with a gap at one end for the pause button and
+  // another for the rally sign.
   const flowers = Math.floor((WIDTH - 36) / 10)
   for (let i = 0; i <= flowers; i++) {
     const v = portrait ? 8 + i * 10 : WIDTH - 8 - i * 10
+    if (Math.abs(v - rallyV()) < 15) continue
     const [x, y] = toPixel(LENGTH / 2, v)
     dot('#3b7f2b', x - 3, y + 2, 7, 2)
     g.drawImage(sprites.flowers[i % 2], x - 2, y - 2)
@@ -184,6 +186,31 @@ function lettering(text, top, cell) {
   const { width, cells } = pixels(text)
   const left = -Math.floor((width * cell) / 2)
   for (const [x, y] of cells) ctx.fillRect(left + x * cell, top + y * cell, cell, cell)
+}
+
+/** Where the rally sign sits across the court: between the scores, and in
+ * landscape low enough to clear the pause button. */
+const rallyV = () => (view.portrait ? WIDTH / 2 : 27)
+
+/** A small sign counting the hits in this rally. */
+function rallySign(rally) {
+  const [x, y] = toPixel(LENGTH / 2, rallyV())
+  const [w, h] = [24, 22]
+  const top = -Math.floor(h / 2)
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.fillStyle = '#2a160c'
+  ctx.fillRect(-w / 2, top, w, h)
+  ctx.fillStyle = '#a9642f'
+  ctx.fillRect(-w / 2 + 1, top + 1, w - 2, h - 2)
+  ctx.fillStyle = '#2a160c'
+  lettering(t('rallySign'), top + 2, 1)
+  ctx.translate(1, 1)
+  lettering(rally, top + 9, 2)
+  ctx.translate(-1, -1)
+  ctx.fillStyle = '#fff3c9'
+  lettering(rally, top + 9, 2)
+  ctx.restore()
 }
 
 /** A wooden score sign, centred on (u, v). */
@@ -346,6 +373,8 @@ export function draw(game, showBall) {
       won: portrait && game.winner === player,
     })
   })
+
+  rallySign(game.rally)
 
   const now = performance.now() / 1000
   if (game.winner === null) endStart = null

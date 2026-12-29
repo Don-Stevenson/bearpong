@@ -9,6 +9,7 @@
   "pausedTitle": "PAUSED",
   "winnerTitle": "PLAYER {player} WINS",
   "winnerSign": "WINS",
+  "rallySign": "RALLY",
 
   "credit": "made by Ellis and uncle Don © Dec 2026",
   "firstTo": "First to {points} wins",
