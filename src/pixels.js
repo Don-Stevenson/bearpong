@@ -16,6 +16,7 @@ const GLYPHS = {
   E: '###/#../###/#../###',
   G: '####/#.../#.##/#..#/####',
   I: '#/#/#/#/#',
+  J: '..#/..#/..#/#.#/###',
   L: '#../#../#../#../###',
   N: '#..#/##.#/#.##/#..#/#..#',
   O: '###/#.#/#.#/#.#/###',
@@ -23,17 +24,21 @@ const GLYPHS = {
   R: '###/#.#/##./#.#/#.#',
   S: '###/#../###/..#/###',
   U: '#.#/#.#/#.#/#.#/###',
+  V: '#.#/#.#/#.#/#.#/.#.',
   W: '#...#/#...#/#.#.#/#.#.#/#####',
   Y: '#.#/#.#/###/.#./.#.',
   ' ': '../../../../..',
 }
 
-/** The filled cells of some text, as { width, cells: [x, y][] }, 5 cells high. */
+/**
+ * The filled cells of some text, as { width, cells: [x, y][] }, 5 cells high. A
+ * letter with no glyph above is left blank.
+ */
 export function pixels(text) {
   const cells = []
   let x = 0
   for (const char of String(text)) {
-    const rows = GLYPHS[char].split('/')
+    const rows = (GLYPHS[char] ?? GLYPHS[' ']).split('/')
     rows.forEach((row, y) =>
       [...row].forEach((cell, dx) => cell === '#' && cells.push([x + dx, y])),
     )

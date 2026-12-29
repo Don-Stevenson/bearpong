@@ -111,6 +111,15 @@ body {
   image-rendering: pixelated;
 }
 
+/* Stands on the right end of the menu's top edge, clear of the rabbit. */
+#language {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  min-width: 46px;
+  padding: 0 7px;
+}
+
 #title {
   margin: 0;
   line-height: 0;
