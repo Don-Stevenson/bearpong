@@ -7,7 +7,7 @@ import { blip, toggleSound, unlockSound } from './sound.js'
 import { sprites } from './sprites.js'
 import { draw, layout, toScreen, view } from './view.js'
 
-const $ = (id) => document.getElementById(id)
+const $ = id => document.getElementById(id)
 const STEP = 1 / 120
 const RESUME_WAIT = 0.8
 
@@ -28,14 +28,23 @@ function showMenu() {
   if (playing) return
 
   const over = phase === 'over'
-  const title = over ? `PLAYER ${game.winner + 1} WINS` : phase === 'paused' ? 'PAUSED' : 'BEAR PONG'
+  const title = over
+    ? `PLAYER ${game.winner + 1} WINS`
+    : phase === 'paused'
+      ? 'PAUSED'
+      : 'BEAR PONG'
   $('title').innerHTML = pixelSvg(title)
   $('title').ariaLabel = title.toLowerCase()
   $('title').className = phase
   $('info').textContent = over
     ? `Final score ${game.scores[0]} to ${game.scores[1]}`
     : `First to ${WIN_SCORE} wins\n${controls()}`
-  $('go').textContent = over ? 'Play again' : phase === 'paused' ? 'Resume' : 'Start'
+  $('go').textContent = over
+    ? 'Play again'
+    : phase === 'paused'
+      ? 'Resume'
+      : 'Start'
+  $('subtitle').hidden = phase !== 'ready'
   $('restart').hidden = phase !== 'paused'
 }
 
@@ -69,7 +78,7 @@ $('pause').addEventListener('click', pause)
 $('sound').addEventListener('click', () => {
   $('sound').textContent = toggleSound() ? 'Sound on' : 'Sound off'
 })
-addEventListener('keydown', (e) => {
+addEventListener('keydown', e => {
   if (e.repeat) return
   if (e.code === 'Escape' || e.code === 'KeyP') {
     if (phase === 'play') pause()
@@ -113,7 +122,8 @@ function frame(now) {
     const event = step(game, STEP, readInputs())
     if (event) blip(event)
     if (event === 'score' || event === 'win') {
-      $('live').textContent = `Player 1: ${game.scores[0]}. Player 2: ${game.scores[1]}.`
+      $('live').textContent =
+        `Player 1: ${game.scores[0]}. Player 2: ${game.scores[1]}.`
     }
     if (event === 'win') setPhase('over')
   }
