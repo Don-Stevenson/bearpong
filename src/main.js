@@ -1,0 +1,119 @@
+import './style.css'
+import { createGame, step, LENGTH, WIDTH, WIN_SCORE } from './game.js'
+import { readInputs } from './input.js'
+import { pixelSvg } from './pixels.js'
+import { blip, toggleSound, unlockSound } from './sound.js'
+import { draw, layout, toScreen, view } from './view.js'
+
+const $ = (id) => document.getElementById(id)
+const STEP = 1 / 120
+const RESUME_WAIT = 0.8
+
+let game = createGame()
+let phase = 'ready' // 'ready' | 'play' | 'paused' | 'over'
+
+function controls() {
+  if (view.touch) return 'Drag on your side to move'
+  return view.portrait
+    ? 'Player 1 (bottom): A and D\nPlayer 2 (top): ← and →'
+    : 'Player 1 (left): W and S\nPlayer 2 (right): ↑ and ↓'
+}
+
+function showMenu() {
+  const playing = phase === 'play'
+  $('menu').hidden = playing
+  $('pause').hidden = !playing
+  if (playing) return
+
+  const over = phase === 'over'
+  const title = over ? `PLAYER ${game.winner + 1} WINS` : phase === 'paused' ? 'PAUSED' : 'PONG'
+  $('title').innerHTML = pixelSvg(title)
+  $('title').ariaLabel = title.toLowerCase()
+  $('title').className = phase
+  $('info').textContent = over
+    ? `Final score ${game.scores[0]} to ${game.scores[1]}`
+    : `First to ${WIN_SCORE} wins\n${controls()}`
+  $('go').textContent = over ? 'Play again' : phase === 'paused' ? 'Resume' : 'Start'
+  $('restart').hidden = phase !== 'paused'
+}
+
+function setPhase(next) {
+  phase = next
+  showMenu()
+  if (phase !== 'play') $('go').focus({ preventScroll: true })
+}
+
+function newGame() {
+  unlockSound()
+  game = createGame()
+  setPhase('play')
+}
+
+function go() {
+  if (phase !== 'paused') return newGame()
+  unlockSound()
+  game.hold = Math.max(game.hold, RESUME_WAIT)
+  setPhase('play')
+}
+
+function pause() {
+  if (phase === 'play') setPhase('paused')
+}
+
+$('go').addEventListener('click', go)
+$('restart').addEventListener('click', newGame)
+$('pause').addEventListener('click', pause)
+$('sound').addEventListener('click', () => {
+  $('sound').textContent = toggleSound() ? 'Sound on' : 'Sound off'
+})
+addEventListener('keydown', (e) => {
+  if (e.repeat) return
+  if (e.code === 'Escape' || e.code === 'KeyP') {
+    if (phase === 'play') pause()
+    else if (phase === 'paused') go()
+  } else if (e.code === 'Space' || e.code === 'Enter') {
+    // A focused button already answers to these keys.
+    if (phase === 'play' || e.target.closest?.('button')) return
+    e.preventDefault()
+    go()
+  }
+})
+addEventListener('blur', pause)
+document.addEventListener('visibilitychange', () => document.hidden && pause())
+
+function place() {
+  layout()
+  // Landscape keeps the menu below the scores.
+  const [x, y] = toScreen(LENGTH / 2, view.portrait ? WIDTH / 2 : WIDTH * 0.61)
+  $('menu').style.left = `${x}px`
+  $('menu').style.top = `${y}px`
+  const court = (view.portrait ? WIDTH : LENGTH) * view.scale
+  $('menu').style.width = `${Math.min(460, court * 0.92)}px`
+  // The pause button sits at one end of the net.
+  const [px, py] = toScreen(LENGTH / 2, view.portrait ? WIDTH : 0)
+  $('pause').style.left = `${view.portrait ? px - 26 : px}px`
+  $('pause').style.top = `${view.portrait ? py : py + 26}px`
+  showMenu()
+}
+new ResizeObserver(place).observe($('safe'))
+place()
+
+let last = performance.now()
+let owed = 0
+function frame(now) {
+  owed = Math.min(owed + (now - last) / 1000, 0.1)
+  last = now
+  while (owed >= STEP) {
+    owed -= STEP
+    if (phase !== 'play') continue
+    const event = step(game, STEP, readInputs())
+    if (event) blip(event)
+    if (event === 'score' || event === 'win') {
+      $('live').textContent = `Player 1: ${game.scores[0]}. Player 2: ${game.scores[1]}.`
+    }
+    if (event === 'win') setPhase('over')
+  }
+  draw(game, phase === 'play')
+  requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
