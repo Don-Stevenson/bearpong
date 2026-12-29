@@ -5,11 +5,12 @@ import { readInputs } from './input.js'
 import { pixelSvg } from './pixels.js'
 import { blip, toggleSound, unlockSound } from './sound.js'
 import { sprites } from './sprites.js'
-import { draw, layout, toScreen, view } from './view.js'
+import { draw, layout, stillness, toScreen, view } from './view.js'
 
 const $ = id => document.getElementById(id)
 const STEP = 1 / 120
 const RESUME_WAIT = 0.8
+const LAUGH_BEAT = 160 // milliseconds
 
 let game = createGame()
 let phase = 'ready' // 'ready' | 'play' | 'paused' | 'over'
@@ -48,6 +49,23 @@ function showMenu() {
   $('restart').hidden = phase !== 'paused'
 }
 
+/** The rabbit on top of the menu sits still, or laughs once somebody has won. */
+function drawMenuRabbit(now) {
+  const beat = stillness.matches ? 0 : Math.floor(now / LAUGH_BEAT)
+  const image =
+    phase === 'over'
+      ? sprites.laugh[beat % sprites.laugh.length]
+      : sprites.rabbit[0]
+  const rabbit = $('rabbit')
+  // Setting the size also clears the canvas.
+  rabbit.width = image.width
+  rabbit.height = image.height
+  rabbit.style.width = `${image.width * view.scale}px`
+  // In portrait a score sign is right above the menu, so laugh beside it.
+  rabbit.style.left = phase === 'over' && view.portrait ? '17%' : '50%'
+  rabbit.getContext('2d').drawImage(image, 0, 0)
+}
+
 function setPhase(next) {
   phase = next
   showMenu()
@@ -71,7 +89,6 @@ function pause() {
   if (phase === 'play') setPhase('paused')
 }
 
-$('rabbit').src = sprites.rabbit[0].toDataURL()
 $('go').addEventListener('click', go)
 $('restart').addEventListener('click', newGame)
 $('pause').addEventListener('click', pause)
@@ -101,7 +118,6 @@ function place() {
   $('menu').style.top = `${y}px`
   const court = (view.portrait ? WIDTH : LENGTH) * view.scale
   $('menu').style.width = `${Math.min(460, court * 0.92)}px`
-  $('rabbit').style.width = `${sprites.rabbit[0].width * view.scale}px`
   // The pause button sits at one end of the net.
   const [px, py] = toScreen(LENGTH / 2, view.portrait ? WIDTH : 0)
   $('pause').style.left = `${view.portrait ? px - 26 : px}px`
@@ -128,6 +144,7 @@ function frame(now) {
     if (event === 'win') setPhase('over')
   }
   draw(game, phase === 'play')
+  if (phase !== 'play') drawMenuRabbit(now)
   requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
