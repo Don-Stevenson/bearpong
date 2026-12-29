@@ -95,6 +95,12 @@ body {
   fill: #8f5024;
 }
 
+#subtitle {
+  margin: 12px 0 0;
+  color: #ffd23f;
+  font-size: 11px;
+}
+
 #info {
   margin: 14px 0;
   white-space: pre-line;
@@ -158,4 +164,23 @@ button:focus-visible {
   margin: 0;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+/* A phone held sideways: keep the whole menu on screen. */
+@media (max-height: 420px) {
+  #menu {
+    padding-block: 12px;
+  }
+
+  #title.ready svg {
+    width: min(100%, 270px);
+  }
+
+  #subtitle {
+    margin-top: 6px;
+  }
+
+  #info {
+    margin: 8px 0;
+  }
 }

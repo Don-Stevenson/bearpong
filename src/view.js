@@ -16,6 +16,24 @@ const coarse = matchMedia('(pointer: coarse)')
 // left and top are the court's corner, in canvas pixels.
 export const view = { portrait: false, touch: coarse.matches, scale: 1, left: 0, top: 0 }
 
+// One entry per beat of the winner's dance: a cheer between kicks to each side,
+// then a spin. `left` mirrors the pose.
+const DANCE = [
+  { pose: 'cheer' },
+  { pose: 'kick' },
+  { pose: 'cheer' },
+  { pose: 'kick', left: true },
+  { pose: 'cheer' },
+  { pose: 'standing' },
+  { pose: 'cheer' },
+  { pose: 'standing', left: true },
+]
+const BEAT = 0.22 // seconds
+const stillness = matchMedia('(prefers-reduced-motion: reduce)')
+
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n))
+
+let danceStart = null
 let scenery = null
 const bears = [
   { last: null, facing: 1 },
@@ -211,6 +229,46 @@ function drawBear(game, player) {
   })
 }
 
+/** The winning bear gets up on its hind legs and dances until the next game. */
+function drawDance(game, player) {
+  const { portrait } = view
+  const turned = portrait && view.touch && player === 1
+  const now = performance.now() / 1000
+  danceStart ??= now
+  const time = stillness.matches ? 0 : now - danceStart
+
+  const beat = Math.floor(time / BEAT)
+  const { pose, left = false } = DANCE[beat % DANCE.length]
+  const image = pose === 'standing' ? sprites.standing[0] : sprites[pose]
+  const hop = Math.abs(Math.sin((time / BEAT) * Math.PI)) * 5
+  const sway = Math.sin((time / BEAT / 4) * Math.PI) * 3
+
+  const fromEnd = portrait ? 17 : 14
+  const u = player === 0 ? fromEnd : LENGTH - fromEnd
+  // Shuffle to a spot with room to dance: clear of the score sign in portrait, and
+  // away from the top edge in landscape.
+  const from = game.paddles[player]
+  const middle = WIDTH / 2
+  let spot = clamp(from, 34, WIDTH - 18)
+  if (portrait) {
+    spot = from < middle ? clamp(from, 18, middle - 36) : clamp(from, middle + 36, WIDTH - 18)
+  }
+  const shuffled = stillness.matches ? Infinity : time * 60
+  const v = from + clamp(spot - from, -shuffled, shuffled)
+
+  // Offsets as the dancing bear sees them: to its side, and up from its feet.
+  const at = (side, up) => {
+    if (!portrait) return [u + side, v - up]
+    return turned ? [u - up, v - side] : [u + up, v + side]
+  }
+  put(image, ...at(sway, hop), { left, turned })
+  if (stillness.matches) return
+  for (const [side, delay] of [[-9, 0], [9, 0.5]]) {
+    const rise = (time / 1.3 + delay) % 1
+    put(sprites.note, ...at(side + Math.sin(rise * 9) * 2, 16 + rise * 14), { turned })
+  }
+}
+
 function drawRabbit({ ball, hold }) {
   // ball.turn runs from 1 to 0 after a hit. The rabbit narrows to a sliver while
   // still facing the old way, then widens facing the new one.
@@ -246,7 +304,10 @@ export function draw(game, showBall) {
     })
   })
 
-  drawBear(game, 0)
-  drawBear(game, 1)
+  if (game.winner === null) danceStart = null
+  for (const player of [0, 1]) {
+    if (game.winner === player) drawDance(game, player)
+    else drawBear(game, player)
+  }
   if (showBall) drawRabbit(game)
 }

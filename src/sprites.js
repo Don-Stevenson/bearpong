@@ -71,6 +71,71 @@ const WALKING_LEGS = [
   ['..KBBBKBBK....KBBKBBBK......', '..KBBBBKBBK...KBBBKBBBK.....', '..KKKKKKKKK...KKKKKKKKK.....'],
 ]
 
+// The winner's dance, seen from the front. Each pose is the left half of the bear;
+// the right half is a mirror image of this or of the other pose.
+const ARMS_UP = [
+  '......KKK...',
+  '.....KBBBKKK',
+  '.KKK.KBLBBBB',
+  'KLLBKKBBBBBB',
+  'KLBBKKBBBBBB',
+  'KBBBKKBBBKWB',
+  'KBBBKKBBBKKB',
+  '.KBBBKBBBBLL',
+  '.KBBBKBBBLLK',
+  '.KBBBBKBBLLL',
+  '..KBBBBKBLKK',
+  '..KBBBBBKKLL',
+  '..KBBBBBBBKK',
+  '...KBBBBBBBB',
+  '....KBBBBBBB',
+  '....KBBBBLLL',
+  '....KBBBLLLL',
+  '....KBBBLLLL',
+  '....KBBBLLLL',
+  '....KBBBLLLL',
+  '....KBBBBLLL',
+  '....KBBBBBBB',
+  '....KBBBBBBB',
+  '....KBBBBKKK',
+  '....KBBBBK..',
+  '...KBBBBBK..',
+  '...KLLBBBK..',
+  '...KKKKKKK..',
+]
+const LEG_OUT = [
+  '......KKK...',
+  '.....KBBBKKK',
+  '.....KBLBBBB',
+  '.....KBBBBBB',
+  '.....KBBBBBB',
+  '.....KBBBKWB',
+  '.....KBBBKKB',
+  '.....KBBBBLL',
+  '.....KBBBLLK',
+  '......KBBLLL',
+  '.......KBLKK',
+  '.....KKKKKLL',
+  '...KKBBBBBKK',
+  '..KBBBBBBBBB',
+  '.KBBKBBBBBBB',
+  'KBBKKBBBBLLL',
+  'KLBBKBBBLLLL',
+  'KLLKKBBBLLLL',
+  '.KK.KBBBLLLL',
+  '....KBBBLLLL',
+  '....KBBBBLLL',
+  '....KBBBBBBB',
+  '...KBBBBBBBB',
+  '..KBBBBBKKKK',
+  '.KBBBBKK....',
+  'KLBBKK......',
+  'KLLK........',
+  '.KKK........',
+]
+
+const NOTE = ['.KKKK', '.KYYK', '.KYKK', 'KKYK.', 'KYYK.', 'KYYK.', 'KKKK.']
+
 const RABBIT_SIT = [
   '.......KKKK....',
   '......KWPKWK...',
@@ -116,6 +181,10 @@ function pine() {
   return rows
 }
 
+function joinHalves(left, right) {
+  return left.map((row, y) => row + [...right[y]].reverse().join(''))
+}
+
 function paint(rows) {
   const canvas = document.createElement('canvas')
   canvas.width = rows[0].length
@@ -135,6 +204,9 @@ function paint(rows) {
 export const sprites = {
   standing: STANDING_LEGS.map((legs) => paint([...STANDING, ...legs])),
   walking: WALKING_LEGS.map((legs) => paint([...WALKING, ...legs])),
+  cheer: paint(joinHalves(ARMS_UP, ARMS_UP)),
+  kick: paint(joinHalves(ARMS_UP, LEG_OUT)),
+  note: paint(NOTE),
   rabbit: [RABBIT_SIT, RABBIT_LEAP].map(paint),
   flowers: [DAISY, POPPY].map(paint),
   pine: paint(pine()),
