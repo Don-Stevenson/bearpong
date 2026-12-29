@@ -9,6 +9,7 @@
   "pausedTitle": "PAUSE",
   "winnerTitle": "JOUEUR {player} GAGNE",
   "winnerSign": "BRAVO",
+  "rallySign": "COUPS",
 
   "credit": "créé par Ellis et oncle Don © déc. 2026",
   "firstTo": "Le premier à {points} gagne",
