@@ -15,7 +15,7 @@ export const PADDLE = { length: 28, thick: 17, inset: 3 }
 const KEY_SPEED = 157
 const TOUCH_SPEED = 900
 const START_SPEED = 75
-const MAX_SPEED = 150
+const MAX_SPEED = 185
 const SPEED_UP = 1.06
 const MAX_ANGLE = (52 * Math.PI) / 180
 const SERVE_WAIT = 0.9
@@ -99,7 +99,8 @@ export function step(game, dt, inputs) {
   // Bears are far deeper than one step of movement, so it cannot jump through.
   const player = ball.du < 0 ? 0 : 1
   const depth = player === 0 ? ball.u : LENGTH - ball.u
-  const touching = depth > PADDLE.inset && depth < PADDLE.inset + PADDLE.thick + edge
+  const touching =
+    depth > PADDLE.inset && depth < PADDLE.inset + PADDLE.thick + edge
   const reach = (PADDLE.length + BALL) / 2 - 1
   const offset = (ball.v - game.paddles[player]) / reach
   if (touching && Math.abs(offset) <= 1) {

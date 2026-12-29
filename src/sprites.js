@@ -167,6 +167,72 @@ const RABBIT_LEAP = [
   'KKK........KKK.',
 ]
 
+// Laughing at the loser, seen from the front, holding its belly. Left halves, like
+// the dancing bear. The second is a row shorter, so the rabbit shakes.
+const LAUGH_OPEN = [
+  '...KKK...',
+  '..KWWWK..',
+  '..KWPWK..',
+  '..KWPWK..',
+  '..KWPWK..',
+  '..KWPWKKK',
+  '.KWWWWWWW',
+  'KWWWWWWWW',
+  'KWWKKWWWW',
+  'KWKWWKWWW',
+  'KWWWWWWWP',
+  'KPPWKKKKK',
+  'KPPWKRRRR',
+  'KWWWKRRPP',
+  '.KWWWKRPP',
+  '..KKWWKKK',
+  '.KWWWWWWW',
+  'KWWKWWWWW',
+  'KWWWKKKWW',
+  '.KWWWWWKW',
+  '..KKKKKWW',
+  '.KKKWWWWW',
+  'KWWWKWWWW',
+  'KWWWWKKKK',
+  '.KKKKK...',
+]
+const LAUGH_SHUT = [
+  '.........',
+  '.KKK.....',
+  'KWWWK....',
+  'KWPWWK...',
+  '.KWPWK...',
+  '..KWPWK..',
+  '..KWPWKKK',
+  '.KWWWWWWW',
+  'KWWWWWWWW',
+  'KWWKKWWWW',
+  'KWKWWKWWW',
+  'KWWWWWWWP',
+  'KPPWWWWWW',
+  'KPPWKKKKK',
+  'KWWWKRRPP',
+  '.KWWWKKKK',
+  '.KWWWWWWW',
+  'KWWKWWWWW',
+  'KWWWKKKWW',
+  '.KWWWWWKW',
+  '..KKKKKWW',
+  '.KKKWWWWW',
+  'KWWWKWWWW',
+  'KWWWWKKKK',
+  '.KKKKK...',
+]
+const HA = [
+  'KKKKKKKKK',
+  'KYKYKYYYK',
+  'KYKYKYKYK',
+  'KYYYKYYYK',
+  'KYKYKYKYK',
+  'KYKYKYKYK',
+  'KKKKKKKKK',
+]
+
 const DAISY = ['..W..', '.WWW.', 'WWYWW', '.WWW.', '..W..']
 const POPPY = ['.RRR.', 'RRRRR', 'RRYRR', 'RRRRR', '.RRR.']
 
@@ -183,6 +249,15 @@ function pine() {
 
 function joinHalves(left, right) {
   return left.map((row, y) => row + [...right[y]].reverse().join(''))
+}
+
+/** The laughing rabbit with a "HA" beside its head, and equal space on both sides. */
+function laughing(half, haOnLeft) {
+  const gap = '.'.repeat(HA[0].length)
+  return joinHalves(half, half).map((row, y) => {
+    const ha = HA[y - (haOnLeft ? 1 : 4)] ?? gap
+    return haOnLeft ? `${ha}.${row}.${gap}` : `${gap}.${row}.${ha}`
+  })
 }
 
 function paint(rows) {
@@ -208,6 +283,9 @@ export const sprites = {
   kick: paint(joinHalves(ARMS_UP, LEG_OUT)),
   note: paint(NOTE),
   rabbit: [RABBIT_SIT, RABBIT_LEAP].map(paint),
+  laugh: [true, false].flatMap((haOnLeft) =>
+    [LAUGH_OPEN, LAUGH_SHUT].map((half) => paint(laughing(half, haOnLeft))),
+  ),
   flowers: [DAISY, POPPY].map(paint),
   pine: paint(pine()),
 }

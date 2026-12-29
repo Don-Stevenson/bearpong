@@ -29,7 +29,7 @@ const DANCE = [
   { pose: 'standing', left: true },
 ]
 const BEAT = 0.22 // seconds
-const stillness = matchMedia('(prefers-reduced-motion: reduce)')
+export const stillness = matchMedia('(prefers-reduced-motion: reduce)')
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n))
 
