@@ -1,4 +1,4 @@
-// Block lettering in the style of the 1972 cabinet's score display.
+// Block lettering for the scores and headings.
 const GLYPHS = {
   0: '###/#.#/#.#/#.#/###',
   1: '.#/##/.#/.#/.#',
@@ -11,6 +11,7 @@ const GLYPHS = {
   8: '###/#.#/###/#.#/###',
   9: '###/#.#/###/..#/###',
   A: '###/#.#/###/#.#/#.#',
+  B: '##./#.#/##./#.#/##.',
   D: '##./#.#/#.#/#.#/##.',
   E: '###/#../###/#../###',
   G: '####/#.../#.##/#..#/####',
@@ -44,5 +45,5 @@ export function pixels(text) {
 export function pixelSvg(text) {
   const { width, cells } = pixels(text)
   const path = cells.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('')
-  return `<svg viewBox="0 0 ${width} 5" aria-hidden="true" shape-rendering="crispEdges"><path d="${path}"/></svg>`
+  return `<svg viewBox="0 0 ${width + 0.5} 5.5" aria-hidden="true" shape-rendering="crispEdges"><path class="shadow" d="${path}" transform="translate(.5 .5)"/><path d="${path}"/></svg>`
 }

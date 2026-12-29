@@ -1,8 +1,10 @@
+import '@fontsource/press-start-2p/latin-400.css'
 import './style.css'
 import { createGame, step, LENGTH, WIDTH, WIN_SCORE } from './game.js'
 import { readInputs } from './input.js'
 import { pixelSvg } from './pixels.js'
 import { blip, toggleSound, unlockSound } from './sound.js'
+import { sprites } from './sprites.js'
 import { draw, layout, toScreen, view } from './view.js'
 
 const $ = (id) => document.getElementById(id)
@@ -13,10 +15,10 @@ let game = createGame()
 let phase = 'ready' // 'ready' | 'play' | 'paused' | 'over'
 
 function controls() {
-  if (view.touch) return 'Drag on your side to move'
+  if (view.touch) return 'Drag on your side'
   return view.portrait
-    ? 'Player 1 (bottom): A and D\nPlayer 2 (top): ← and →'
-    : 'Player 1 (left): W and S\nPlayer 2 (right): ↑ and ↓'
+    ? 'Player 1 (bottom): A and D\nPlayer 2 (top): Left and Right'
+    : 'Player 1 (left): W and S\nPlayer 2 (right): Up and Down'
 }
 
 function showMenu() {
@@ -26,7 +28,7 @@ function showMenu() {
   if (playing) return
 
   const over = phase === 'over'
-  const title = over ? `PLAYER ${game.winner + 1} WINS` : phase === 'paused' ? 'PAUSED' : 'PONG'
+  const title = over ? `PLAYER ${game.winner + 1} WINS` : phase === 'paused' ? 'PAUSED' : 'BEAR PONG'
   $('title').innerHTML = pixelSvg(title)
   $('title').ariaLabel = title.toLowerCase()
   $('title').className = phase
@@ -60,6 +62,7 @@ function pause() {
   if (phase === 'play') setPhase('paused')
 }
 
+$('rabbit').src = sprites.rabbit[0].toDataURL()
 $('go').addEventListener('click', go)
 $('restart').addEventListener('click', newGame)
 $('pause').addEventListener('click', pause)
@@ -84,11 +87,12 @@ document.addEventListener('visibilitychange', () => document.hidden && pause())
 function place() {
   layout()
   // Landscape keeps the menu below the scores.
-  const [x, y] = toScreen(LENGTH / 2, view.portrait ? WIDTH / 2 : WIDTH * 0.61)
+  const [x, y] = toScreen(LENGTH / 2, view.portrait ? WIDTH / 2 : WIDTH * 0.64)
   $('menu').style.left = `${x}px`
   $('menu').style.top = `${y}px`
   const court = (view.portrait ? WIDTH : LENGTH) * view.scale
   $('menu').style.width = `${Math.min(460, court * 0.92)}px`
+  $('rabbit').style.width = `${sprites.rabbit[0].width * view.scale}px`
   // The pause button sits at one end of the net.
   const [px, py] = toScreen(LENGTH / 2, view.portrait ? WIDTH : 0)
   $('pause').style.left = `${view.portrait ? px - 26 : px}px`
