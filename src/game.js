@@ -3,20 +3,23 @@
 // The court is measured along its length (u, player 1's end to player 2's end)
 // and across its width (v). It is the same size on every screen, so the game
 // plays the same in portrait and landscape; view.js decides which way it lies.
+// One unit is one pixel of the 8-bit art. The paddles are bears and the ball is a
+// rabbit; the sizes here are their hit boxes.
 
-export const LENGTH = 160
-export const WIDTH = 90
+export const LENGTH = 240
+export const WIDTH = 136
 export const WIN_SCORE = 10
-export const BALL = 2.6
-export const PADDLE = { length: 17, thick: 2.4, inset: 6 }
+export const BALL = 11
+export const PADDLE = { length: 28, thick: 17, inset: 3 }
 
-const KEY_SPEED = 105
-const TOUCH_SPEED = 600
-const START_SPEED = 50
-const MAX_SPEED = 100
+const KEY_SPEED = 157
+const TOUCH_SPEED = 900
+const START_SPEED = 75
+const MAX_SPEED = 150
 const SPEED_UP = 1.06
 const MAX_ANGLE = (52 * Math.PI) / 180
 const SERVE_WAIT = 0.9
+const TURN_TIME = 0.22 // seconds for the rabbit to flip round after a hit
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n))
 
@@ -24,7 +27,7 @@ export function createGame() {
   const game = {
     scores: [0, 0],
     paddles: [WIDTH / 2, WIDTH / 2],
-    ball: { u: 0, v: 0, du: 0, dv: 0 },
+    ball: { u: 0, v: 0, du: 0, dv: 0, turn: 0 }, // turn: 1 at a hit, down to 0
     speed: START_SPEED,
     hold: 0, // seconds before the ball moves; paddles can move meanwhile
     winner: null,
@@ -41,6 +44,7 @@ function aim(game, direction, angle) {
 function serve(game, toPlayer) {
   game.ball.u = LENGTH / 2
   game.ball.v = WIDTH / 2
+  game.ball.turn = 0
   game.speed = START_SPEED
   game.hold = SERVE_WAIT
   const angle = (0.15 + Math.random() * 0.4) * (Math.random() < 0.5 ? -1 : 1)
@@ -76,8 +80,8 @@ export function step(game, dt, inputs) {
   }
 
   const { ball } = game
-  const before = ball.u
   let event = null
+  ball.turn = Math.max(0, ball.turn - dt / TURN_TIME)
   ball.u += ball.du * dt
   ball.v += ball.dv * dt
 
@@ -91,21 +95,17 @@ export function step(game, dt, inputs) {
     event = 'wall'
   }
 
-  // A hit is the ball crossing the front of the paddle during this step, so a
-  // fast ball cannot jump through it.
+  // The rabbit is hit while it overlaps the bear, from its front to its back.
+  // Bears are far deeper than one step of movement, so it cannot jump through.
   const player = ball.du < 0 ? 0 : 1
-  const front = PADDLE.inset + PADDLE.thick + edge
-  const face = player === 0 ? front : LENGTH - front
-  const crossed =
-    player === 0
-      ? before >= face && ball.u < face
-      : before <= face && ball.u > face
-  const reach = (PADDLE.length + BALL) / 2
+  const depth = player === 0 ? ball.u : LENGTH - ball.u
+  const touching = depth > PADDLE.inset && depth < PADDLE.inset + PADDLE.thick + edge
+  const reach = (PADDLE.length + BALL) / 2 - 1
   const offset = (ball.v - game.paddles[player]) / reach
-  if (crossed && Math.abs(offset) <= 1) {
-    ball.u = face
+  if (touching && Math.abs(offset) <= 1) {
+    ball.turn = 1
     game.speed = Math.min(MAX_SPEED, game.speed * SPEED_UP)
-    // The further from the paddle's middle, the sharper the return.
+    // The further from the bear's middle, the sharper the return.
     aim(game, player === 0 ? 1 : -1, offset * MAX_ANGLE)
     return 'paddle'
   }

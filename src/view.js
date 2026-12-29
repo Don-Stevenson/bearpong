@@ -1,113 +1,252 @@
 // Fits the court to the screen and draws it. In landscape the players are at
 // the left and right; in portrait player 1 is at the bottom and player 2 at the
 // top, so two people can sit at either end of a phone.
-import { BALL, LENGTH, PADDLE, WIDTH } from './game.js'
+//
+// Everything is drawn on a small canvas, one canvas pixel per court unit, and
+// the browser enlarges it without smoothing. That is what makes it look 8-bit.
+import { LENGTH, PADDLE, WIDTH } from './game.js'
 import { pixels } from './pixels.js'
+import { sprites } from './sprites.js'
 
 const canvas = document.querySelector('#screen')
 const safe = document.querySelector('#safe')
 const ctx = canvas.getContext('2d')
 const coarse = matchMedia('(pointer: coarse)')
 
+// left and top are the court's corner, in canvas pixels.
 export const view = { portrait: false, touch: coarse.matches, scale: 1, left: 0, top: 0 }
 
-export function layout() {
-  const ratio = window.devicePixelRatio || 1
-  canvas.width = Math.round(canvas.clientWidth * ratio)
-  canvas.height = Math.round(canvas.clientHeight * ratio)
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+let scenery = null
+const bears = [
+  { last: null, facing: 1 },
+  { last: null, facing: -1 },
+]
 
+export function layout() {
   const box = safe.getBoundingClientRect()
   view.touch = coarse.matches
   view.portrait = box.height > box.width
   const across = view.portrait ? WIDTH : LENGTH
   const down = view.portrait ? LENGTH : WIDTH
-  view.scale = Math.min(box.width / across, box.height / down)
-  view.left = box.left + (box.width - across * view.scale) / 2
-  view.top = box.top + (box.height - down * view.scale) / 2
+
+  // Whole device pixels per canvas pixel, so every pixel comes out the same size.
+  const ratio = window.devicePixelRatio || 1
+  const fit = Math.min(box.width / across, box.height / down) * ratio
+  view.scale = Math.max(1, Math.floor(fit)) / ratio
+  view.left = Math.round((box.left + box.width / 2) / view.scale - across / 2)
+  view.top = Math.round((box.top + box.height / 2) / view.scale - down / 2)
+
+  canvas.width = Math.ceil(window.innerWidth / view.scale)
+  canvas.height = Math.ceil(window.innerHeight / view.scale)
+  canvas.style.width = `${canvas.width * view.scale}px`
+  canvas.style.height = `${canvas.height * view.scale}px`
+  ctx.imageSmoothingEnabled = false
+  scenery = drawScenery()
+}
+
+/** Court position to canvas pixel. */
+function toPixel(u, v) {
+  const { portrait, left, top } = view
+  return portrait ? [left + v, top + LENGTH - u] : [left + u, top + v]
 }
 
 /** Court position to screen position. */
 export function toScreen(u, v) {
-  const { portrait, scale, left, top } = view
-  return portrait
-    ? [left + v * scale, top + (LENGTH - u) * scale]
-    : [left + u * scale, top + v * scale]
+  return toPixel(u, v).map((n) => n * view.scale)
 }
 
 /** Screen position to court position. */
 export function toCourt(x, y) {
-  const { portrait, scale, left, top } = view
-  return portrait
-    ? [LENGTH - (y - top) / scale, (x - left) / scale]
-    : [(x - left) / scale, (y - top) / scale]
+  const px = x / view.scale - view.left
+  const py = y / view.scale - view.top
+  return view.portrait ? [LENGTH - py, px] : [px, py]
 }
 
-/** A block centred on (u, v), `long` along the court and `wide` across it. */
-function block(u, v, long, wide) {
-  const [x, y] = toScreen(u, v)
-  const w = (view.portrait ? wide : long) * view.scale
-  const h = (view.portrait ? long : wide) * view.scale
-  ctx.fillRect(x - w / 2, y - h / 2, w, h)
+/** The same scatter every time, so the meadow does not change on a resize. */
+function scatter(seed) {
+  return () => {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  }
 }
 
-function lettering(text, u, v, size, flipped) {
-  const { width, cells } = pixels(text)
-  const [x, y] = toScreen(u, v)
-  const cell = Math.max(1, Math.round((size * view.scale) / 5))
+function drawScenery() {
+  const image = document.createElement('canvas')
+  image.width = canvas.width
+  image.height = canvas.height
+  const g = image.getContext('2d')
+  const { portrait, left, top } = view
+  const w = portrait ? WIDTH : LENGTH
+  const h = portrait ? LENGTH : WIDTH
+  const dot = (color, x, y, dx = 1, dy = 1) => {
+    g.fillStyle = color
+    g.fillRect(x, y, dx, dy)
+  }
+  const random = scatter(1982)
+
+  // Forest floor, then pines in staggered rows, nearer ones in front.
+  dot('#0d2c19', 0, 0, image.width, image.height)
+  for (let i = (image.width * image.height) / 60; i > 0; i--) {
+    dot('#174a2a', Math.floor(random() * image.width), Math.floor(random() * image.height), 2, 1)
+  }
+  const { pine } = sprites
+  const firstRow = (top % 14) - 14
+  for (let y = firstRow, row = 0; y < image.height; y += 14, row++) {
+    const shift = row % 2 ? -8 : 0
+    for (let x = (left % 16) - 16 + shift; x < image.width; x += 16) {
+      g.drawImage(pine, x, y)
+    }
+  }
+
+  // Meadow
+  dot('#0a2a18', left - 1, top - 1, w + 2, h + 2)
+  dot('#6fbf45', left, top, w, h)
+  for (let i = 0; i < 26; i++) {
+    const [x, y] = [Math.floor(random() * (w - 24)), Math.floor(random() * (h - 8))]
+    dot('#7ccb50', left + x + 3, top + y, 16, 7)
+    dot('#7ccb50', left + x, top + y + 2, 22, 3)
+  }
+  for (let i = 0; i < 150; i++) {
+    const x = left + 5 + Math.floor(random() * (w - 10))
+    const y = top + 5 + Math.floor(random() * (h - 10))
+    dot('#4c9a34', x, y, 1, 2)
+    dot('#4c9a34', x + 1, y + 1, 1, 2)
+    dot('#4c9a34', x + 2, y, 1, 2)
+  }
+
+  // Low hedges along the two sides the rabbit bounces off.
+  const hedge = portrait ? h : w
+  for (let i = 0; i < hedge; i += 6) {
+    const long = Math.min(6, hedge - i)
+    for (const far of [false, true]) {
+      const across = far ? (portrait ? w : h) - 3 : 0
+      if (portrait) {
+        dot('#1a6636', left + across, top + i, 3, long)
+        dot('#2f9148', left + across + (far ? 1 : 0), top + i + 1, 2, long - 2)
+      } else {
+        dot('#1a6636', left + i, top + across, long, 3)
+        dot('#2f9148', left + i + 1, top + across + (far ? 1 : 0), long - 2, 2)
+      }
+    }
+  }
+
+  // The net is a row of flowers, with a gap at one end for the pause button.
+  const flowers = Math.floor((WIDTH - 36) / 10)
+  for (let i = 0; i <= flowers; i++) {
+    const v = portrait ? 8 + i * 10 : WIDTH - 8 - i * 10
+    const [x, y] = toPixel(LENGTH / 2, v)
+    dot('#3b7f2b', x - 3, y + 2, 7, 2)
+    g.drawImage(sprites.flowers[i % 2], x - 2, y - 2)
+  }
+  return image
+}
+
+/**
+ * Draw a sprite centred on (u, v). `turned` rotates it to face the player at the
+ * top; `width` below 1 narrows it, for a turn about its vertical axis.
+ */
+function put(image, u, v, { left = false, turned = false, width = 1 } = {}) {
+  const [x, y] = toPixel(u, v)
+  const w = Math.max(1, Math.round(image.width * width))
   ctx.save()
   ctx.translate(Math.round(x), Math.round(y))
-  if (flipped) ctx.rotate(Math.PI)
-  for (const [cx, cy] of cells) {
-    ctx.fillRect((cx - width / 2) * cell, (cy - 2.5) * cell, cell, cell)
+  if (turned) ctx.scale(-1, -1)
+  if (left) ctx.scale(-1, 1)
+  ctx.drawImage(image, -Math.floor(w / 2), -Math.floor(image.height / 2), w, image.height)
+  ctx.restore()
+}
+
+function lettering(text, top, cell) {
+  const { width, cells } = pixels(text)
+  const left = -Math.floor((width * cell) / 2)
+  for (const [x, y] of cells) ctx.fillRect(left + x * cell, top + y * cell, cell, cell)
+}
+
+/** A wooden score sign, centred on (u, v). */
+function sign(score, u, v, { turned, lost, won }) {
+  const [x, y] = toPixel(u, v)
+  const w = won ? 40 : 32
+  const h = won ? 37 : 23
+  const top = -Math.floor(h / 2)
+  ctx.save()
+  ctx.translate(x, y)
+  if (turned) ctx.rotate(Math.PI)
+  ctx.fillStyle = '#2a160c'
+  ctx.fillRect(-w / 2 + 4, top + h, 4, 5)
+  ctx.fillRect(w / 2 - 8, top + h, 4, 5)
+  ctx.fillRect(-w / 2, top, w, h)
+  ctx.fillStyle = '#a9642f'
+  ctx.fillRect(-w / 2 + 1, top + 1, w - 2, h - 2)
+  ctx.fillStyle = '#7d4620'
+  for (let line = top + 7; line < top + h - 2; line += 7) ctx.fillRect(-w / 2 + 1, line, w - 2, 1)
+  // Digits stand off the wood with a dark shadow.
+  for (const [color, offset] of [['#2a160c', 1], [lost ? '#d0a06f' : '#fff3c9', 0]]) {
+    ctx.fillStyle = color
+    ctx.save()
+    ctx.translate(offset, offset)
+    lettering(score, top + 4, 3)
+    if (won) lettering('WINS', top + 23, 2)
+    ctx.restore()
   }
+  ctx.restore()
+}
+
+function drawBear(game, player) {
+  const bear = bears[player]
+  const v = game.paddles[player]
+  const { portrait } = view
+  const turned = portrait && view.touch && player === 1
+  if (portrait) {
+    // On all fours it faces the way it last walked.
+    if (bear.last !== null && Math.abs(v - bear.last) > 0.2) bear.facing = v > bear.last ? 1 : -1
+  } else {
+    bear.facing = player === 0 ? 1 : -1
+  }
+  bear.last = v
+  const frames = portrait ? sprites.walking : sprites.standing
+  const middle = PADDLE.inset + PADDLE.thick / 2
+  put(frames[Math.floor(v / 5) % 2], player === 0 ? middle : LENGTH - middle, v, {
+    left: (bear.facing < 0) !== turned,
+    turned,
+  })
+}
+
+function drawRabbit({ ball, hold }) {
+  // ball.turn runs from 1 to 0 after a hit. The rabbit narrows to a sliver while
+  // still facing the old way, then widens facing the new one.
+  const angle = (1 - ball.turn) * Math.PI
+  const halfway = ball.turn <= 0.5
+  const goingLeft = ball.du < 0
+  const leaping = hold <= 0 && Math.floor(performance.now() / 150) % 2
+  ctx.save()
+  // Clip so the rabbit leaves through the end of the meadow.
+  ctx.beginPath()
+  ctx.rect(view.left, view.top, view.portrait ? WIDTH : LENGTH, view.portrait ? LENGTH : WIDTH)
+  ctx.clip()
+  put(sprites.rabbit[leaping ? 1 : 0], ball.u, ball.v, {
+    left: halfway ? goingLeft : !goingLeft,
+    width: Math.abs(Math.cos(angle)),
+  })
   ctx.restore()
 }
 
 export function draw(game, showBall) {
   const { portrait } = view
-  ctx.fillStyle = '#1c1c1c'
-  ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight)
-  ctx.fillStyle = '#000'
-  block(LENGTH / 2, WIDTH / 2, LENGTH, WIDTH)
-
-  // Net
-  ctx.fillStyle = '#8a8a8a'
-  const dashes = 15
-  const gap = WIDTH / dashes
-  for (let i = 0; i < dashes; i++) block(LENGTH / 2, (i + 0.5) * gap, 0.9, gap / 2)
+  ctx.drawImage(scenery, 0, 0)
 
   // In portrait each score sits in its player's half and, on a touch screen,
   // faces that player.
   game.scores.forEach((score, player) => {
     const side = player === 0 ? -1 : 1
-    const flipped = portrait && view.touch && player === 1
-    const lost = game.winner !== null && game.winner !== player
-    ctx.fillStyle = lost ? '#6b6b6b' : portrait ? '#a8a8a8' : '#fff'
-    if (portrait) {
-      lettering(score, LENGTH / 2 + side * 46, WIDTH / 2, 15, flipped)
-      if (game.winner === player) {
-        lettering('WINS', LENGTH / 2 + side * 60, WIDTH / 2, 6, flipped)
-      }
-    } else {
-      lettering(score, LENGTH / 2 + side * 20, 12, 13, false)
-    }
+    const away = LENGTH / 2 + side * (portrait ? 74 : 30)
+    sign(score, away, portrait ? WIDTH / 2 : 18, {
+      turned: portrait && view.touch && player === 1,
+      lost: game.winner !== null && game.winner !== player,
+      won: portrait && game.winner === player,
+    })
   })
 
-  ctx.fillStyle = '#fff'
-  const middle = PADDLE.inset + PADDLE.thick / 2
-  block(middle, game.paddles[0], PADDLE.thick, PADDLE.length)
-  block(LENGTH - middle, game.paddles[1], PADDLE.thick, PADDLE.length)
-
-  if (showBall) {
-    // Clip so the ball leaves through the end of the court.
-    ctx.save()
-    ctx.beginPath()
-    const [x1, y1] = toScreen(0, 0)
-    const [x2, y2] = toScreen(LENGTH, WIDTH)
-    ctx.rect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1))
-    ctx.clip()
-    block(game.ball.u, game.ball.v, BALL, BALL)
-    ctx.restore()
-  }
+  drawBear(game, 0)
+  drawBear(game, 1)
+  if (showBall) drawRabbit(game)
 }
