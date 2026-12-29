@@ -1,0 +1,39 @@
+{
+  "lang": "fr-CA",
+  "pageTitle": "Bear Pong d’Ellis – Deux joueurs",
+  "switchTo": "EN",
+  "switchToLabel": "EN – English",
+
+  "gameTitle": "BEAR PONG",
+  "gameName": "Bear Pong",
+  "pausedTitle": "PAUSE",
+  "winnerTitle": "JOUEUR {player} GAGNE",
+  "winnerSign": "BRAVO",
+
+  "credit": "créé par Ellis et oncle Don © déc. 2026",
+  "firstTo": "Le premier à {points} gagne",
+  "finalScore": "Pointage final : {one} à {two}",
+  "liveScore": "Joueur 1 : {one}. Joueur 2 : {two}.",
+  "controlsTouch": "Glissez de votre côté",
+  "controlsPortrait": "Joueur 1 (bas) : A et D\nJoueur 2 (haut) : Gauche et Droite",
+  "controlsLandscape": "Joueur 1 (gauche) : W et S\nJoueur 2 (droite) : Haut et Bas",
+
+  "start": "Jouer",
+  "resume": "Reprendre",
+  "playAgain": "Rejouer",
+  "newGame": "Nouvelle partie",
+  "pause": "Pause",
+  "soundOn": "Son activé",
+  "soundOff": "Son coupé",
+  "help": "Règles",
+  "back": "Retour",
+
+  "helpTitle": "Comment jouer à Bear Pong",
+  "helpIntro": "Bear Pong est un jeu de pong gratuit pour deux joueurs, en pleine forêt. Les raquettes sont des ours et la balle est un lapin. Jouez dans votre navigateur, sans rien télécharger.",
+  "rulesTitle": "Règles",
+  "rules": "Déplacez votre ours pour renvoyer le lapin. S’il passe derrière l’autre ours, vous marquez un point. Le lapin accélère à chaque coup, et le premier joueur à 10 points gagne.",
+  "computerTitle": "Sur un ordinateur",
+  "computer": "Les deux joueurs partagent un clavier. Le joueur 1 utilise W et S, et le joueur 2 les flèches haut et bas. Dans une fenêtre en hauteur, utilisez A et D, et les flèches gauche et droite. Appuyez sur P ou Échap pour mettre en pause.",
+  "phoneTitle": "Sur un téléphone ou une tablette",
+  "phone": "Les deux joueurs partagent un écran. Chacun glisse un doigt de son côté pour déplacer son ours."
+}

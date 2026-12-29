@@ -5,6 +5,7 @@
 // Everything is drawn on a small canvas, one canvas pixel per court unit, and
 // the browser enlarges it without smoothing. That is what makes it look 8-bit.
 import { LENGTH, PADDLE, WIDTH } from './game.js'
+import { t } from './i18n.js'
 import { pixels } from './pixels.js'
 import { sprites } from './sprites.js'
 
@@ -188,7 +189,8 @@ function lettering(text, top, cell) {
 /** A wooden score sign, centred on (u, v). */
 function sign(score, u, v, { turned, lost, won }) {
   const [x, y] = toPixel(u, v)
-  const w = won ? 40 : 32
+  const cheer = won ? t('winnerSign') : ''
+  const w = won ? Math.max(40, pixels(cheer).width * 2 + 8) : 32
   const h = won ? 37 : 23
   const top = -Math.floor(h / 2)
   ctx.save()
@@ -208,7 +210,7 @@ function sign(score, u, v, { turned, lost, won }) {
     ctx.save()
     ctx.translate(offset, offset)
     lettering(score, top + 4, 3)
-    if (won) lettering('WINS', top + 23, 2)
+    if (won) lettering(cheer, top + 23, 2)
     ctx.restore()
   }
   ctx.restore()

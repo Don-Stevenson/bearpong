@@ -13,6 +13,11 @@
 
 - run the game locally by using `npm run dev`
 
+#### Languages
+
+- the game is in English and Canadian French; switch with the FR / EN button on the menu
+- the words are in `src/locales/en.json` and `src/locales/fr.json`
+
 #### Play Bear pong online at:
 
 - https://bear-pong.vercel.app/

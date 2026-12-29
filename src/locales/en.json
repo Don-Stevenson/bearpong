@@ -1,0 +1,39 @@
+{
+  "lang": "en",
+  "pageTitle": "Ellis' Bear Pong – Two Player",
+  "switchTo": "FR",
+  "switchToLabel": "FR – Français",
+
+  "gameTitle": "BEAR PONG",
+  "gameName": "Bear Pong",
+  "pausedTitle": "PAUSED",
+  "winnerTitle": "PLAYER {player} WINS",
+  "winnerSign": "WINS",
+
+  "credit": "made by Ellis and uncle Don © Dec 2026",
+  "firstTo": "First to {points} wins",
+  "finalScore": "Final score {one} to {two}",
+  "liveScore": "Player 1: {one}. Player 2: {two}.",
+  "controlsTouch": "Drag on your side",
+  "controlsPortrait": "Player 1 (bottom): A and D\nPlayer 2 (top): Left and Right",
+  "controlsLandscape": "Player 1 (left): W and S\nPlayer 2 (right): Up and Down",
+
+  "start": "Start",
+  "resume": "Resume",
+  "playAgain": "Play again",
+  "newGame": "New game",
+  "pause": "Pause",
+  "soundOn": "Sound on",
+  "soundOff": "Sound off",
+  "help": "How to play",
+  "back": "Back",
+
+  "helpTitle": "How to play Bear Pong",
+  "helpIntro": "Bear Pong is a free two-player pong game set in a forest. The paddles are bears and the ball is a rabbit. Play it in your browser, with nothing to download.",
+  "rulesTitle": "Rules",
+  "rules": "Move your bear to send the rabbit back. If it gets past the other bear, you score a point. The rabbit speeds up with every hit, and the first player to 10 points wins.",
+  "computerTitle": "On a computer",
+  "computer": "Two players share one keyboard. Player 1 uses W and S, and player 2 uses the up and down arrow keys. In a tall window, use A and D, and the left and right arrow keys. Press P or Escape to pause.",
+  "phoneTitle": "On a phone or tablet",
+  "phone": "Two players share one screen. Each player drags a finger on their own side to move their bear."
+}

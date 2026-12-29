@@ -1,6 +1,7 @@
 import '@fontsource/press-start-2p/latin-400.css'
 import './style.css'
 import { createGame, step, LENGTH, WIDTH, WIN_SCORE } from './game.js'
+import { switchLanguage, t, translatePage } from './i18n.js'
 import { readInputs } from './input.js'
 import { pixelSvg } from './pixels.js'
 import { blip, toggleSound, unlockSound } from './sound.js'
@@ -14,12 +15,11 @@ const LAUGH_BEAT = 160 // milliseconds
 
 let game = createGame()
 let phase = 'ready' // 'ready' | 'play' | 'paused' | 'over'
+let soundOn = true
 
 function controls() {
-  if (view.touch) return 'Drag on your side'
-  return view.portrait
-    ? 'Player 1 (bottom): A and D\nPlayer 2 (top): Left and Right'
-    : 'Player 1 (left): W and S\nPlayer 2 (right): Up and Down'
+  if (view.touch) return t('controlsTouch')
+  return t(view.portrait ? 'controlsPortrait' : 'controlsLandscape')
 }
 
 function showMenu() {
@@ -30,21 +30,22 @@ function showMenu() {
 
   const over = phase === 'over'
   const title = over
-    ? `PLAYER ${game.winner + 1} WINS`
+    ? t('winnerTitle', { player: game.winner + 1 })
     : phase === 'paused'
-      ? 'PAUSED'
-      : 'BEAR PONG'
-  const spoken = phase === 'ready' ? 'Bear Pong' : title.toLowerCase()
+      ? t('pausedTitle')
+      : t('gameTitle')
+  const spoken = phase === 'ready' ? t('gameName') : title.toLowerCase()
   $('title').innerHTML = `${pixelSvg(title)}<span class="spoken">${spoken}</span>`
   $('title').className = phase
   $('info').textContent = over
-    ? `Final score ${game.scores[0]} to ${game.scores[1]}`
-    : `First to ${WIN_SCORE} wins\n${controls()}`
+    ? t('finalScore', { one: game.scores[0], two: game.scores[1] })
+    : `${t('firstTo', { points: WIN_SCORE })}\n${controls()}`
   $('go').textContent = over
-    ? 'Play again'
+    ? t('playAgain')
     : phase === 'paused'
-      ? 'Resume'
-      : 'Start'
+      ? t('resume')
+      : t('start')
+  $('sound').textContent = t(soundOn ? 'soundOn' : 'soundOff')
   $('subtitle').hidden = phase !== 'ready'
   $('restart').hidden = phase !== 'paused'
   $('help').hidden = phase !== 'ready'
@@ -94,7 +95,12 @@ $('go').addEventListener('click', go)
 $('restart').addEventListener('click', newGame)
 $('pause').addEventListener('click', pause)
 $('sound').addEventListener('click', () => {
-  $('sound').textContent = toggleSound() ? 'Sound on' : 'Sound off'
+  soundOn = toggleSound()
+  showMenu()
+})
+$('language').addEventListener('click', () => {
+  switchLanguage()
+  showMenu()
 })
 $('help').addEventListener('click', () => $('how').showModal())
 addEventListener('keydown', e => {
@@ -126,6 +132,7 @@ function place() {
   $('pause').style.top = `${view.portrait ? py : py + 26}px`
   showMenu()
 }
+translatePage()
 new ResizeObserver(place).observe($('safe'))
 place()
 
@@ -140,8 +147,10 @@ function frame(now) {
     const event = step(game, STEP, readInputs())
     if (event) blip(event)
     if (event === 'score' || event === 'win') {
-      $('live').textContent =
-        `Player 1: ${game.scores[0]}. Player 2: ${game.scores[1]}.`
+      $('live').textContent = t('liveScore', {
+        one: game.scores[0],
+        two: game.scores[1],
+      })
     }
     if (event === 'win') setPhase('over')
   }
