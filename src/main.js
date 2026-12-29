@@ -34,8 +34,8 @@ function showMenu() {
     : phase === 'paused'
       ? 'PAUSED'
       : 'BEAR PONG'
-  $('title').innerHTML = pixelSvg(title)
-  $('title').ariaLabel = title.toLowerCase()
+  const spoken = phase === 'ready' ? 'Bear Pong' : title.toLowerCase()
+  $('title').innerHTML = `${pixelSvg(title)}<span class="spoken">${spoken}</span>`
   $('title').className = phase
   $('info').textContent = over
     ? `Final score ${game.scores[0]} to ${game.scores[1]}`
@@ -47,6 +47,7 @@ function showMenu() {
       : 'Start'
   $('subtitle').hidden = phase !== 'ready'
   $('restart').hidden = phase !== 'paused'
+  $('help').hidden = phase !== 'ready'
 }
 
 /** The rabbit on top of the menu sits still, or laughs once somebody has won. */
@@ -95,8 +96,9 @@ $('pause').addEventListener('click', pause)
 $('sound').addEventListener('click', () => {
   $('sound').textContent = toggleSound() ? 'Sound on' : 'Sound off'
 })
+$('help').addEventListener('click', () => $('how').showModal())
 addEventListener('keydown', e => {
-  if (e.repeat) return
+  if (e.repeat || $('how').open) return
   if (e.code === 'Escape' || e.code === 'KeyP') {
     if (phase === 'play') pause()
     else if (phase === 'paused') go()

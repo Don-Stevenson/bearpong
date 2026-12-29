@@ -10,7 +10,61 @@
     <meta name="theme-color" content="#123c22" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <title>Bear Pong</title>
+    <title>Ellis' Bear Pong – Two Player</title>
+    <meta
+      name="description"
+      content="Play Bear Pong free in your browser: a retro 8-bit, two-player pong game where forest bears bat a rabbit back and forth. No download, on phone or computer."
+    />
+    <link rel="canonical" href="https://bear-pong.vercel.app/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bear Pong" />
+    <meta property="og:url" content="https://bear-pong.vercel.app/" />
+    <meta property="og:title" content="Ellis' Bear Pong – Two Player" />
+    <meta
+      property="og:description"
+      content="Two bears, one rabbit, first to 10 wins. A retro two-player pong game for phone and computer."
+    />
+    <meta
+      property="og:image"
+      content="https://bear-pong.vercel.app/social-card.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The Bear Pong start screen: two pixel-art bears and a rabbit in a forest"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "Bear Pong",
+            "url": "https://bear-pong.vercel.app/"
+          },
+          {
+            "@type": ["VideoGame", "WebApplication"],
+            "name": "Bear Pong",
+            "url": "https://bear-pong.vercel.app/",
+            "image": "https://bear-pong.vercel.app/social-card.png",
+            "description": "A retro 8-bit, two-player pong game where forest bears bat a rabbit back and forth.",
+            "genre": ["Arcade", "Pong"],
+            "applicationCategory": "GameApplication",
+            "gamePlatform": "Web browser",
+            "operatingSystem": "Any",
+            "playMode": "MultiPlayer",
+            "numberOfPlayers": { "@type": "QuantitativeValue", "value": 2 },
+            "inLanguage": "en",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": 0, "priceCurrency": "USD" }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <canvas id="screen"></canvas>
@@ -23,17 +77,46 @@
 
     <main id="menu">
       <canvas id="rabbit" aria-hidden="true"></canvas>
-      <h1 id="title"></h1>
+      <h1 id="title"><span class="spoken">Bear Pong</span></h1>
       <p id="subtitle">made by Ellis and uncle Don © Dec 2026</p>
       <p id="info"></p>
       <div class="buttons">
         <button id="go" type="button">Start</button>
         <button id="restart" type="button" hidden>New game</button>
         <button id="sound" type="button">Sound on</button>
+        <button id="help" type="button">How to play</button>
       </div>
     </main>
 
-    <p id="live" aria-live="polite"></p>
+    <dialog id="how" aria-labelledby="how-title">
+      <!-- Focused on opening, so a small screen starts at the top. -->
+      <h2 id="how-title" tabindex="-1" autofocus>How to play Bear Pong</h2>
+      <p>
+        Bear Pong is a free two-player pong game set in a forest. The paddles are
+        bears and the ball is a rabbit. Play it in your browser, with nothing to
+        download.
+      </p>
+      <h3>Rules</h3>
+      <p>
+        Move your bear to send the rabbit back. If it gets past the other bear,
+        you score a point. The rabbit speeds up with every hit, and the first
+        player to 10 points wins.
+      </p>
+      <h3>On a computer</h3>
+      <p>
+        Two players share one keyboard. Player 1 uses W and S, and player 2 uses
+        the up and down arrow keys. In a tall window, use A and D, and the left
+        and right arrow keys. Press P or Escape to pause.
+      </p>
+      <h3>On a phone or tablet</h3>
+      <p>
+        Two players share one screen. Each player drags a finger on their own
+        side to move their bear.
+      </p>
+      <form method="dialog"><button>Back</button></form>
+    </dialog>
+
+    <p id="live" class="spoken" aria-live="polite"></p>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
