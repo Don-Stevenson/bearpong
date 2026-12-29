@@ -15,6 +15,7 @@ const PALETTE = {
   U: '#24773f', // pine in shade
   O: '#0a2a18', // pine outline
   M: '#6b3d1e', // trunk
+  C: '#5cc4ff', // tears
 }
 
 // Standing on its hind legs, for landscape.
@@ -133,6 +134,40 @@ const LEG_OUT = [
   'KLLK........',
   '.KKK........',
 ]
+
+// The loser, sat down and wailing. Also a left half, mirrored for the right.
+const CRYING = [
+  '......KKK...',
+  '.....KBBBKKK',
+  '.....KBLBBBB',
+  '.....KBBBBBB',
+  '.....KBBBBKB',
+  '.....KBBKKBB',
+  '.....KBKKBBB',
+  '.....KBBBBLL',
+  '.....KBBBLLK',
+  '.....KBBLLLL',
+  '......KBLKKK',
+  '......KBLKRR',
+  '.......KLKRR',
+  '.....KKKKLKK',
+  '...KKBBBBKLL',
+  '..KBBBBBBBKK',
+  '..KBBKBBBBBB',
+  '.KBBBKBBBLLL',
+  '.KBBBKBBLLLL',
+  '.KBBBKBBLLLL',
+  '.KLLKBBBLLLL',
+  'KKKKKKBBLLLL',
+  'KBBBBBKBBLLL',
+  'KBLLBBKBBBBB',
+  'KBLLBBKBBBBB',
+  'KBBBBBKKKKKK',
+  '.KKKKK......',
+]
+
+const TEAR = ['.C.', 'CWC', 'CCC']
+const DROPLET = ['WC', 'CC']
 
 const NOTE = ['.KKKK', '.KYYK', '.KYKK', 'KKYK.', 'KYYK.', 'KYYK.', 'KKKK.']
 
@@ -281,6 +316,8 @@ export const sprites = {
   walking: WALKING_LEGS.map((legs) => paint([...WALKING, ...legs])),
   cheer: paint(joinHalves(ARMS_UP, ARMS_UP)),
   kick: paint(joinHalves(ARMS_UP, LEG_OUT)),
+  crying: paint(joinHalves(CRYING, CRYING)),
+  tears: [TEAR, DROPLET].map(paint),
   note: paint(NOTE),
   rabbit: [RABBIT_SIT, RABBIT_LEAP].map(paint),
   laugh: [true, false].flatMap((haOnLeft) =>

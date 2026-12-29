@@ -29,11 +29,16 @@ const DANCE = [
   { pose: 'standing', left: true },
 ]
 const BEAT = 0.22 // seconds
+
+// The loser's tears: how many are in the air from each eye, and for how long.
+const TEARS = 20
+const TEAR_FLIGHT = 1 // seconds
+
 export const stillness = matchMedia('(prefers-reduced-motion: reduce)')
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n))
 
-let danceStart = null
+let endStart = null // when the game was won, in seconds
 let scenery = null
 const bears = [
   { last: null, facing: 1 },
@@ -229,24 +234,16 @@ function drawBear(game, player) {
   })
 }
 
-/** The winning bear gets up on its hind legs and dances until the next game. */
-function drawDance(game, player) {
+/**
+ * Where a bear performs once the game is over, `time` seconds in. `at` takes
+ * offsets as that bear sees them: to its side, and up from its middle.
+ */
+function stage(game, player, time, fromEnd) {
   const { portrait } = view
   const turned = portrait && view.touch && player === 1
-  const now = performance.now() / 1000
-  danceStart ??= now
-  const time = stillness.matches ? 0 : now - danceStart
-
-  const beat = Math.floor(time / BEAT)
-  const { pose, left = false } = DANCE[beat % DANCE.length]
-  const image = pose === 'standing' ? sprites.standing[0] : sprites[pose]
-  const hop = Math.abs(Math.sin((time / BEAT) * Math.PI)) * 5
-  const sway = Math.sin((time / BEAT / 4) * Math.PI) * 3
-
-  const fromEnd = portrait ? 17 : 14
   const u = player === 0 ? fromEnd : LENGTH - fromEnd
-  // Shuffle to a spot with room to dance: clear of the score sign in portrait, and
-  // away from the top edge in landscape.
+  // Shuffle to a spot with room to perform: clear of the score sign in portrait,
+  // and away from the top edge in landscape.
   const from = game.paddles[player]
   const middle = WIDTH / 2
   let spot = clamp(from, 34, WIDTH - 18)
@@ -256,16 +253,60 @@ function drawDance(game, player) {
   const shuffled = stillness.matches ? Infinity : time * 60
   const v = from + clamp(spot - from, -shuffled, shuffled)
 
-  // Offsets as the dancing bear sees them: to its side, and up from its feet.
   const at = (side, up) => {
     if (!portrait) return [u + side, v - up]
     return turned ? [u - up, v - side] : [u + up, v + side]
   }
+  return { at, turned }
+}
+
+/** The winning bear gets up on its hind legs and dances until the next game. */
+function drawDance(game, player, time) {
+  const { at, turned } = stage(game, player, time, view.portrait ? 17 : 14)
+  const beat = Math.floor(time / BEAT)
+  const { pose, left = false } = DANCE[beat % DANCE.length]
+  const image = pose === 'standing' ? sprites.standing[0] : sprites[pose]
+  const hop = Math.abs(Math.sin((time / BEAT) * Math.PI)) * 5
+  const sway = Math.sin((time / BEAT / 4) * Math.PI) * 3
+
   put(image, ...at(sway, hop), { left, turned })
   if (stillness.matches) return
   for (const [side, delay] of [[-9, 0], [9, 0.5]]) {
     const rise = (time / 1.3 + delay) % 1
     put(sprites.note, ...at(side + Math.sin(rise * 9) * 2, 16 + rise * 14), { turned })
+  }
+}
+
+/** The losing bear sits down and cries a fountain from each eye. */
+function drawCrying(game, player, time) {
+  const { at, turned } = stage(game, player, time, 20)
+  // With reduced motion, hold one moment with the fountains in full flow.
+  const flow = stillness.matches ? 4 : time
+
+  // The puddle it sits in, spreading as it cries.
+  const [x, y] = toPixel(...at(0, -13)).map(Math.round)
+  const spread = Math.round(clamp((flow - TEAR_FLIGHT) / 2.5, 0, 1) * 18)
+  if (spread > 2) {
+    ctx.fillStyle = '#3a9ede'
+    ctx.fillRect(x - spread, y - 1, spread * 2, 3)
+    ctx.fillRect(x - spread + 2, y - 2, spread * 2 - 4, 5)
+    ctx.fillStyle = '#5cc4ff'
+    ctx.fillRect(x - spread + 2, y - 1, spread * 2 - 4, 3)
+  }
+
+  const sob = stillness.matches ? 0 : Math.floor(time / 0.16) % 2
+  put(sprites.crying, ...at(0, -sob), { turned })
+
+  for (let i = 0; i < TEARS; i++) {
+    const cycles = flow / TEAR_FLIGHT - i / TEARS
+    if (cycles < 0) continue // not cried yet
+    const t = cycles % 1
+    // Up and over from the eye to the ground, some falling shorter than others.
+    const out = 4 + t * (11 + (i % 3) * 1.5)
+    const up = 8 + t * 70 - t * t * 90
+    for (const side of [-1, 1]) {
+      put(sprites.tears[i % 2], ...at(side * out, up), { turned })
+    }
   }
 }
 
@@ -304,10 +345,13 @@ export function draw(game, showBall) {
     })
   })
 
-  if (game.winner === null) danceStart = null
+  const now = performance.now() / 1000
+  if (game.winner === null) endStart = null
+  else endStart ??= now
   for (const player of [0, 1]) {
-    if (game.winner === player) drawDance(game, player)
-    else drawBear(game, player)
+    if (game.winner === null) drawBear(game, player)
+    else if (game.winner === player) drawDance(game, player, stillness.matches ? 0 : now - endStart)
+    else drawCrying(game, player, now - endStart)
   }
   if (showBall) drawRabbit(game)
 }
