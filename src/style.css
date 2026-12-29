@@ -42,10 +42,8 @@ body {
   pointer-events: none;
 }
 
-#menu {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  padding: 18px 12px 16px;
+#menu,
+#how {
   /* A stepped border, like an 8-bit dialog box. */
   background: #123c22;
   box-shadow:
@@ -61,6 +59,46 @@ body {
     4px -4px #2a160c,
     -4px 4px #2a160c,
     4px 4px #2a160c;
+}
+
+#menu {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 18px 12px 16px;
+  text-align: center;
+}
+
+#how {
+  width: min(560px, 100% - 40px);
+  max-height: calc(100% - 40px);
+  padding: 18px 20px;
+  border: 0;
+  color: inherit;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+#how::backdrop {
+  background: #0009;
+}
+
+#how :is(h2, h3) {
+  margin: 0;
+  color: #ffd23f;
+  font-size: 13px;
+}
+
+#how h2 {
+  font-size: 16px;
+  outline: 0;
+}
+
+#how p {
+  margin: 6px 0 18px;
+  font-size: 11px;
+}
+
+#how form {
   text-align: center;
 }
 
@@ -157,7 +195,7 @@ button:focus-visible {
   box-shadow: 0 0 0 2px #2a160c;
 }
 
-#live {
+.spoken {
   position: absolute;
   width: 1px;
   height: 1px;
